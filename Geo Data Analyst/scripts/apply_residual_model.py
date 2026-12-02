@@ -45,7 +45,7 @@ def main():
     X = np.array(rows, float); rt = m['t']['model'].predict(X); rtd = m['td']['model'].predict(X)
     cells = {g: [round(t + a, 1), round(min(td + b, t + a), 1)] for (g, t, td), a, b in zip(ids, rt, rtd)}
     basis = m['t'].get('basis', {})
-    doc = {'status': 'ok', 'hour': hour, 'issue_kst': fc['base_time_kst'], 'model': {k: m[k]['name'] for k in m}, 'trained_rows': m['t']['rows'], 'trained_at': m['t']['trained_at'], 'basis': basis,
+    doc = {'status': 'ok', 'dfs_rev': cs.DFS_REV, 'hour': hour, 'issue_kst': fc['base_time_kst'], 'model': {k: m[k]['name'] for k in m}, 'trained_rows': m['t']['rows'], 'trained_at': m['t']['trained_at'], 'basis': basis,
            'preliminary': bool(basis.get('live_rows', 0) < 2000), 'cells': cells,
            'note': 'physics estimate + learned residual (obs - physics) from the station archive; leave-one-station-out error in residual_model_report.json'}
     OUT.write_text(json.dumps(doc, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')

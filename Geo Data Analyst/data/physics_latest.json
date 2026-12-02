@@ -1,36 +1,37 @@
 {
+ "dfs_rev": 2,
  "forecast_base_kst": "2026-10-18T22:30:00+09:00",
  "hour": "202610182300",
  "kim_issue_utc": "2026101700",
  "obs_time": "2026-10-18T23:19:42.208335+09:00",
  "counts": {
-  "cells": 9449,
-  "in_cloud": 613,
-  "dewdep_le1": 2006,
-  "foehn_index_ge1": 944,
-  "foehn_active": 22,
-  "no_point": 0
+  "cells": 8834,
+  "in_cloud": 604,
+  "dewdep_le1": 2024,
+  "foehn_index_ge1": 1055,
+  "foehn_active": 87,
+  "no_point": 615
  },
  "station_check": {
   "temperature_lapse": {
-   "n": 42,
-   "bias": -0.2,
-   "rmse": 1.38
+   "n": 39,
+   "bias": -0.21,
+   "rmse": 0.83
   },
   "temperature_foehn_aware": {
-   "n": 42,
-   "bias": -0.2,
-   "rmse": 1.38
+   "n": 39,
+   "bias": -0.21,
+   "rmse": 0.83
   },
   "dew_point_lapse": {
-   "n": 42,
-   "bias": -0.47,
-   "rmse": 1.43
+   "n": 39,
+   "bias": -0.35,
+   "rmse": 0.84
   },
   "dew_point_foehn_aware": {
-   "n": 42,
-   "bias": -0.47,
-   "rmse": 1.43
+   "n": 39,
+   "bias": -0.35,
+   "rmse": 0.84
   }
  },
  "stations": [
@@ -43,13 +44,13 @@
    "obs_td": 20.7,
    "obs_tm": "202610182316",
    "lapse_t": 24.2,
-   "lapse_td": 21.4,
+   "lapse_td": 20.4,
    "foehn_aware_t": 24.2,
-   "foehn_aware_td": 21.4,
+   "foehn_aware_td": 20.4,
    "foehn_index": -0.0,
    "foehn_active": false,
    "wind_src": "10 m forecast",
-   "lcl_rel_m": 360
+   "lcl_rel_m": 483
   },
   {
    "stn": "184",
@@ -59,31 +60,14 @@
    "obs_ta": 26.1,
    "obs_td": 20.2,
    "obs_tm": "202610182316",
-   "lapse_t": 24.4,
-   "lapse_td": 19.4,
-   "foehn_aware_t": 24.4,
-   "foehn_aware_td": 19.4,
+   "lapse_t": 25.4,
+   "lapse_td": 21.4,
+   "foehn_aware_t": 25.4,
+   "foehn_aware_td": 21.4,
    "foehn_index": null,
    "foehn_active": false,
    "wind_src": null,
-   "lcl_rel_m": 648
-  },
-  {
-   "stn": "185",
-   "name": "고산",
-   "ht_m": 71.39,
-   "grid_id": "I1151J0657",
-   "obs_ta": 24.1,
-   "obs_td": 22.4,
-   "obs_tm": "202610182316",
-   "lapse_t": 23.9,
-   "lapse_td": 22.2,
-   "foehn_aware_t": 23.9,
-   "foehn_aware_td": 22.2,
-   "foehn_index": null,
-   "foehn_active": false,
-   "wind_src": null,
-   "lcl_rel_m": 197
+   "lcl_rel_m": 522
   },
   {
    "stn": "188",
@@ -97,9 +81,9 @@
    "lapse_td": 21.4,
    "foehn_aware_t": 24.3,
    "foehn_aware_td": 21.4,
-   "foehn_index": null,
+   "foehn_index": 0.0,
    "foehn_active": false,
-   "wind_src": null,
+   "wind_src": "10 m forecast",
    "lcl_rel_m": 385
   },
   {
@@ -110,14 +94,14 @@
    "obs_ta": 24.7,
    "obs_td": 22.4,
    "obs_tm": "202610182316",
-   "lapse_t": 22.9,
-   "lapse_td": 20.3,
-   "foehn_aware_t": 22.9,
-   "foehn_aware_td": 20.3,
+   "lapse_t": 24.9,
+   "lapse_td": 22.3,
+   "foehn_aware_t": 24.9,
+   "foehn_aware_td": 22.3,
    "foehn_index": null,
    "foehn_active": false,
    "wind_src": null,
-   "lcl_rel_m": 313
+   "lcl_rel_m": 318
   },
   {
    "stn": "328",
@@ -127,14 +111,14 @@
    "obs_ta": 24.5,
    "obs_td": 21.3,
    "obs_tm": "202610182316",
-   "lapse_t": 22.7,
-   "lapse_td": 21.2,
-   "foehn_aware_t": 22.7,
-   "foehn_aware_td": 21.2,
+   "lapse_t": 25.7,
+   "lapse_td": 22.2,
+   "foehn_aware_t": 25.7,
+   "foehn_aware_td": 22.2,
    "foehn_index": null,
    "foehn_active": false,
    "wind_src": null,
-   "lcl_rel_m": 177
+   "lcl_rel_m": 426
   },
   {
    "stn": "329",
@@ -145,13 +129,13 @@
    "obs_td": 19.5,
    "obs_tm": "202610182316",
    "lapse_t": 21.3,
-   "lapse_td": 18.2,
+   "lapse_td": 19.1,
    "foehn_aware_t": 21.3,
-   "foehn_aware_td": 18.2,
-   "foehn_index": -0.4,
+   "foehn_aware_td": 19.1,
+   "foehn_index": 6.3,
    "foehn_active": false,
    "wind_src": "10 m forecast",
-   "lcl_rel_m": 344
+   "lcl_rel_m": 222
   },
   {
    "stn": "330",
@@ -161,14 +145,14 @@
    "obs_ta": 23.7,
    "obs_td": 20.3,
    "obs_tm": "202610182316",
-   "lapse_t": 22.0,
-   "lapse_td": 20.3,
-   "foehn_aware_t": 22.0,
-   "foehn_aware_td": 20.3,
-   "foehn_index": null,
+   "lapse_t": 23.0,
+   "lapse_td": 21.3,
+   "foehn_aware_t": 23.0,
+   "foehn_aware_td": 21.3,
+   "foehn_index": -0.4,
    "foehn_active": false,
-   "wind_src": null,
-   "lcl_rel_m": 209
+   "wind_src": "10 m forecast",
+   "lcl_rel_m": 210
   },
   {
    "stn": "331",
@@ -178,14 +162,14 @@
    "obs_ta": 20.9,
    "obs_td": 20.9,
    "obs_tm": "202610182316",
-   "lapse_t": 18.9,
-   "lapse_td": 18.8,
-   "foehn_aware_t": 18.9,
-   "foehn_aware_td": 18.8,
-   "foehn_index": -0.4,
+   "lapse_t": 21.9,
+   "lapse_td": 20.9,
+   "foehn_aware_t": 21.9,
+   "foehn_aware_td": 20.9,
+   "foehn_index": -0.7,
    "foehn_active": false,
    "wind_src": "10 m forecast",
-   "lcl_rel_m": -71
+   "lcl_rel_m": 42
   },
   {
    "stn": "725",
@@ -196,13 +180,13 @@
    "obs_td": 22.2,
    "obs_tm": "202610182316",
    "lapse_t": 24.0,
-   "lapse_td": 21.3,
+   "lapse_td": 22.3,
    "foehn_aware_t": 24.0,
-   "foehn_aware_td": 21.3,
+   "foehn_aware_td": 22.3,
    "foehn_index": null,
    "foehn_active": false,
    "wind_src": null,
-   "lcl_rel_m": 334
+   "lcl_rel_m": 217
   },
   {
    "stn": "726",
@@ -229,14 +213,14 @@
    "obs_ta": 21.9,
    "obs_td": 21.5,
    "obs_tm": "202610182316",
-   "lapse_t": 22.6,
-   "lapse_td": 20.2,
-   "foehn_aware_t": 22.6,
-   "foehn_aware_td": 20.2,
-   "foehn_index": -0.2,
+   "lapse_t": 21.6,
+   "lapse_td": 21.1,
+   "foehn_aware_t": 21.6,
+   "foehn_aware_td": 21.1,
+   "foehn_index": -0.4,
    "foehn_active": false,
    "wind_src": "10 m forecast",
-   "lcl_rel_m": 278
+   "lcl_rel_m": 51
   },
   {
    "stn": "751",
@@ -246,14 +230,14 @@
    "obs_ta": 22.0,
    "obs_td": 21.9,
    "obs_tm": "202610182316",
-   "lapse_t": 22.6,
-   "lapse_td": 21.1,
-   "foehn_aware_t": 22.6,
-   "foehn_aware_td": 21.1,
+   "lapse_t": 21.6,
+   "lapse_td": 21.6,
+   "foehn_aware_t": 21.6,
+   "foehn_aware_td": 21.6,
    "foehn_index": null,
    "foehn_active": false,
    "wind_src": null,
-   "lcl_rel_m": 151
+   "lcl_rel_m": -66
   },
   {
    "stn": "752",
@@ -263,14 +247,14 @@
    "obs_ta": 23.2,
    "obs_td": 22.0,
    "obs_tm": "202610182316",
-   "lapse_t": 21.8,
-   "lapse_td": 20.4,
-   "foehn_aware_t": 21.8,
-   "foehn_aware_td": 20.4,
+   "lapse_t": 23.8,
+   "lapse_td": 21.5,
+   "foehn_aware_t": 23.8,
+   "foehn_aware_td": 21.5,
    "foehn_index": -0.3,
    "foehn_active": false,
    "wind_src": "10 m forecast",
-   "lcl_rel_m": 227
+   "lcl_rel_m": 340
   },
   {
    "stn": "753",
@@ -280,14 +264,14 @@
    "obs_ta": 18.2,
    "obs_td": 17.9,
    "obs_tm": "202610182316",
-   "lapse_t": 20.2,
-   "lapse_td": 18.8,
-   "foehn_aware_t": 20.2,
-   "foehn_aware_td": 18.8,
-   "foehn_index": 2.5,
+   "lapse_t": 17.2,
+   "lapse_td": 17.2,
+   "foehn_aware_t": 17.2,
+   "foehn_aware_td": 17.2,
+   "foehn_index": 1.1,
    "foehn_active": false,
    "wind_src": "10 m forecast",
-   "lcl_rel_m": 57
+   "lcl_rel_m": -170
   },
   {
    "stn": "779",
@@ -297,14 +281,14 @@
    "obs_ta": 24.4,
    "obs_td": 23.4,
    "obs_tm": "202610182316",
-   "lapse_t": 23.0,
-   "lapse_td": 20.3,
-   "foehn_aware_t": 23.0,
-   "foehn_aware_td": 20.3,
+   "lapse_t": 24.0,
+   "lapse_td": 22.3,
+   "foehn_aware_t": 24.0,
+   "foehn_aware_td": 22.3,
    "foehn_index": null,
    "foehn_active": false,
    "wind_src": null,
-   "lcl_rel_m": 335
+   "lcl_rel_m": 221
   },
   {
    "stn": "780",
@@ -314,14 +298,14 @@
    "obs_ta": 24.6,
    "obs_td": 23.4,
    "obs_tm": "202610182316",
-   "lapse_t": 24.0,
-   "lapse_td": 22.2,
-   "foehn_aware_t": 24.0,
-   "foehn_aware_td": 22.2,
+   "lapse_t": 25.0,
+   "lapse_td": 23.2,
+   "foehn_aware_t": 25.0,
+   "foehn_aware_td": 23.2,
    "foehn_index": null,
    "foehn_active": false,
    "wind_src": null,
-   "lcl_rel_m": 214
+   "lcl_rel_m": 215
   },
   {
    "stn": "781",
@@ -331,14 +315,14 @@
    "obs_ta": 24.1,
    "obs_td": 22.8,
    "obs_tm": "202610182316",
-   "lapse_t": 24.1,
-   "lapse_td": 22.3,
-   "foehn_aware_t": 24.1,
-   "foehn_aware_td": 22.3,
-   "foehn_index": 0.2,
+   "lapse_t": 23.1,
+   "lapse_td": 21.3,
+   "foehn_aware_t": 23.1,
+   "foehn_aware_td": 21.3,
+   "foehn_index": 0.6,
    "foehn_active": false,
    "wind_src": "10 m forecast",
-   "lcl_rel_m": 236
+   "lcl_rel_m": 234
   },
   {
    "stn": "782",
@@ -348,14 +332,14 @@
    "obs_ta": 19.4,
    "obs_td": 18.8,
    "obs_tm": "202610182316",
-   "lapse_t": 21.6,
-   "lapse_td": 20.3,
-   "foehn_aware_t": 21.6,
-   "foehn_aware_td": 20.3,
+   "lapse_t": 19.6,
+   "lapse_td": 18.4,
+   "foehn_aware_t": 19.6,
+   "foehn_aware_td": 18.4,
    "foehn_index": 0.8,
    "foehn_active": false,
    "wind_src": "10 m forecast",
-   "lcl_rel_m": 194
+   "lcl_rel_m": 192
   },
   {
    "stn": "792",
@@ -369,27 +353,10 @@
    "lapse_td": 21.3,
    "foehn_aware_t": 24.0,
    "foehn_aware_td": 21.3,
-   "foehn_index": -0.3,
-   "foehn_active": false,
-   "wind_src": "10 m forecast",
-   "lcl_rel_m": 331
-  },
-  {
-   "stn": "793",
-   "name": "대정",
-   "ht_m": 2.64,
-   "grid_id": "I1163J0646",
-   "obs_ta": 24.2,
-   "obs_td": 23.1,
-   "obs_tm": "202610182316",
-   "lapse_t": 24.0,
-   "lapse_td": 22.3,
-   "foehn_aware_t": 24.0,
-   "foehn_aware_td": 22.3,
    "foehn_index": null,
    "foehn_active": false,
    "wind_src": null,
-   "lcl_rel_m": 218
+   "lcl_rel_m": 331
   },
   {
    "stn": "855",
@@ -399,14 +366,14 @@
    "obs_ta": 24.6,
    "obs_td": 22.7,
    "obs_tm": "202610182316",
-   "lapse_t": 23.0,
-   "lapse_td": 20.3,
-   "foehn_aware_t": 23.0,
-   "foehn_aware_td": 20.3,
+   "lapse_t": 25.0,
+   "lapse_td": 22.3,
+   "foehn_aware_t": 25.0,
+   "foehn_aware_td": 22.3,
    "foehn_index": null,
    "foehn_active": false,
    "wind_src": null,
-   "lcl_rel_m": 333
+   "lcl_rel_m": 338
   },
   {
    "stn": "861",
@@ -416,14 +383,14 @@
    "obs_ta": 24.6,
    "obs_td": 20.6,
    "obs_tm": "202610182316",
-   "lapse_t": 24.1,
-   "lapse_td": 22.3,
-   "foehn_aware_t": 24.1,
-   "foehn_aware_td": 22.3,
-   "foehn_index": 5.1,
+   "lapse_t": 23.1,
+   "lapse_td": 21.3,
+   "foehn_aware_t": 23.1,
+   "foehn_aware_td": 21.3,
+   "foehn_index": null,
    "foehn_active": false,
-   "wind_src": "10 m forecast",
-   "lcl_rel_m": 230
+   "wind_src": null,
+   "lcl_rel_m": 228
   },
   {
    "stn": "862",
@@ -433,14 +400,14 @@
    "obs_ta": 22.1,
    "obs_td": 20.8,
    "obs_tm": "202610182316",
-   "lapse_t": 23.4,
-   "lapse_td": 21.4,
-   "foehn_aware_t": 23.4,
-   "foehn_aware_td": 21.4,
-   "foehn_index": 1.6,
+   "lapse_t": 22.4,
+   "lapse_td": 21.3,
+   "foehn_aware_t": 22.4,
+   "foehn_aware_td": 21.3,
+   "foehn_index": -0.1,
    "foehn_active": false,
    "wind_src": "10 m forecast",
-   "lcl_rel_m": 278
+   "lcl_rel_m": 167
   },
   {
    "stn": "863",
@@ -450,14 +417,14 @@
    "obs_ta": 25.2,
    "obs_td": 21.3,
    "obs_tm": "202610182316",
-   "lapse_t": 24.8,
+   "lapse_t": 23.8,
    "lapse_td": 20.6,
-   "foehn_aware_t": 24.8,
+   "foehn_aware_t": 23.8,
    "foehn_aware_td": 20.6,
-   "foehn_index": -0.0,
+   "foehn_index": 0.3,
    "foehn_active": false,
    "wind_src": "10 m forecast",
-   "lcl_rel_m": 574
+   "lcl_rel_m": 449
   },
   {
    "stn": "865",
@@ -468,13 +435,13 @@
    "obs_td": 20.1,
    "obs_tm": "202610182316",
    "lapse_t": 22.4,
-   "lapse_td": 18.5,
+   "lapse_td": 19.5,
    "foehn_aware_t": 22.4,
-   "foehn_aware_td": 18.5,
-   "foehn_index": -0.6,
+   "foehn_aware_td": 19.5,
+   "foehn_index": 4.7,
    "foehn_active": false,
    "wind_src": "10 m forecast",
-   "lcl_rel_m": 517
+   "lcl_rel_m": 395
   },
   {
    "stn": "867",
@@ -484,14 +451,14 @@
    "obs_ta": 15.6,
    "obs_td": 15.6,
    "obs_tm": "202610182316",
-   "lapse_t": 18.8,
-   "lapse_td": 18.1,
-   "foehn_aware_t": 18.8,
-   "foehn_aware_td": 18.1,
-   "foehn_index": 1.5,
+   "lapse_t": 14.8,
+   "lapse_td": 14.1,
+   "foehn_aware_t": 14.8,
+   "foehn_aware_td": 14.1,
+   "foehn_index": 1.9,
    "foehn_active": false,
    "wind_src": "10 m forecast",
-   "lcl_rel_m": 73
+   "lcl_rel_m": 70
   },
   {
    "stn": "868",
@@ -502,13 +469,13 @@
    "obs_td": 16.1,
    "obs_tm": "202610182316",
    "lapse_t": 16.7,
-   "lapse_td": 16.1,
+   "lapse_td": 16.7,
    "foehn_aware_t": 16.7,
-   "foehn_aware_td": 16.1,
-   "foehn_index": 1.0,
+   "foehn_aware_td": 16.7,
+   "foehn_index": 1.6,
    "foehn_active": false,
    "wind_src": "10 m forecast",
-   "lcl_rel_m": 59
+   "lcl_rel_m": -42
   },
   {
    "stn": "869",
@@ -519,13 +486,13 @@
    "obs_td": 16.8,
    "obs_tm": "202610182316",
    "lapse_t": 17.2,
-   "lapse_td": 16.2,
+   "lapse_td": 17.1,
    "foehn_aware_t": 17.2,
-   "foehn_aware_td": 16.2,
-   "foehn_index": 0.0,
+   "foehn_aware_td": 17.1,
+   "foehn_index": 1.1,
    "foehn_active": false,
    "wind_src": "10 m forecast",
-   "lcl_rel_m": 128
+   "lcl_rel_m": 27
   },
   {
    "stn": "870",
@@ -535,14 +502,14 @@
    "obs_ta": 15.7,
    "obs_td": 15.7,
    "obs_tm": "202610182316",
-   "lapse_t": 18.6,
-   "lapse_td": 18.1,
-   "foehn_aware_t": 18.6,
-   "foehn_aware_td": 18.1,
-   "foehn_index": 1.4,
+   "lapse_t": 14.6,
+   "lapse_td": 14.1,
+   "foehn_aware_t": 14.6,
+   "foehn_aware_td": 14.1,
+   "foehn_index": 1.8,
    "foehn_active": false,
    "wind_src": "10 m forecast",
-   "lcl_rel_m": 38
+   "lcl_rel_m": 35
   },
   {
    "stn": "871",
@@ -559,7 +526,7 @@
    "foehn_index": 1.4,
    "foehn_active": false,
    "wind_src": "10 m forecast",
-   "lcl_rel_m": -269
+   "lcl_rel_m": -370
   },
   {
    "stn": "883",
@@ -573,7 +540,7 @@
    "lapse_td": 20.4,
    "foehn_aware_t": 21.7,
    "foehn_aware_td": 20.4,
-   "foehn_index": -0.2,
+   "foehn_index": -0.4,
    "foehn_active": false,
    "wind_src": "10 m forecast",
    "lcl_rel_m": 211
@@ -586,14 +553,14 @@
    "obs_ta": 22.8,
    "obs_td": 21.6,
    "obs_tm": "202610182316",
-   "lapse_t": 23.2,
-   "lapse_td": 23.1,
-   "foehn_aware_t": 23.2,
-   "foehn_aware_td": 23.1,
+   "lapse_t": 22.2,
+   "lapse_td": 20.3,
+   "foehn_aware_t": 22.2,
+   "foehn_aware_td": 20.3,
    "foehn_index": -0.6,
    "foehn_active": false,
    "wind_src": "10 m forecast",
-   "lcl_rel_m": 31
+   "lcl_rel_m": 246
   },
   {
    "stn": "890",
@@ -603,14 +570,14 @@
    "obs_ta": 22.3,
    "obs_td": 22.1,
    "obs_tm": "202610182316",
-   "lapse_t": 22.2,
-   "lapse_td": 21.2,
-   "foehn_aware_t": 22.2,
-   "foehn_aware_td": 21.2,
-   "foehn_index": -0.3,
+   "lapse_t": 23.2,
+   "lapse_td": 23.0,
+   "foehn_aware_t": 23.2,
+   "foehn_aware_td": 23.0,
+   "foehn_index": null,
    "foehn_active": false,
-   "wind_src": "10 m forecast",
-   "lcl_rel_m": 129
+   "wind_src": null,
+   "lcl_rel_m": 25
   },
   {
    "stn": "892",
@@ -624,7 +591,7 @@
    "lapse_td": 22.2,
    "foehn_aware_t": 23.8,
    "foehn_aware_td": 22.2,
-   "foehn_index": -0.1,
+   "foehn_index": 0.2,
    "foehn_active": false,
    "wind_src": "10 m forecast",
    "lcl_rel_m": 182
@@ -637,31 +604,14 @@
    "obs_ta": 24.8,
    "obs_td": 22.2,
    "obs_tm": "202610182316",
-   "lapse_t": 25.2,
-   "lapse_td": 21.4,
-   "foehn_aware_t": 25.2,
-   "foehn_aware_td": 21.4,
+   "lapse_t": 23.2,
+   "lapse_td": 20.4,
+   "foehn_aware_t": 23.2,
+   "foehn_aware_td": 20.4,
    "foehn_index": null,
    "foehn_active": false,
    "wind_src": null,
-   "lcl_rel_m": 495
-  },
-  {
-   "stn": "960",
-   "name": "지귀도",
-   "ht_m": 18.0,
-   "grid_id": "I1241J0642",
-   "obs_ta": 24.8,
-   "obs_td": 22.9,
-   "obs_tm": "202610182316",
-   "lapse_t": 25.0,
-   "lapse_td": 23.2,
-   "foehn_aware_t": 25.0,
-   "foehn_aware_td": 23.2,
-   "foehn_index": null,
-   "foehn_active": false,
-   "wind_src": null,
-   "lcl_rel_m": 219
+   "lcl_rel_m": 366
   },
   {
    "stn": "965",
@@ -671,14 +621,14 @@
    "obs_ta": 15.5,
    "obs_td": 15.3,
    "obs_tm": "202610182316",
-   "lapse_t": 17.7,
-   "lapse_td": 17.7,
-   "foehn_aware_t": 17.7,
-   "foehn_aware_td": 17.7,
-   "foehn_index": 0.8,
+   "lapse_t": 13.7,
+   "lapse_td": 13.7,
+   "foehn_aware_t": 13.7,
+   "foehn_aware_td": 13.7,
+   "foehn_index": 1.1,
    "foehn_active": false,
    "wind_src": "10 m forecast",
-   "lcl_rel_m": -91
+   "lcl_rel_m": -94
   },
   {
    "stn": "980",
@@ -688,14 +638,14 @@
    "obs_ta": 23.3,
    "obs_td": 21.7,
    "obs_tm": "202610182316",
-   "lapse_t": 20.0,
-   "lapse_td": 18.5,
-   "foehn_aware_t": 20.0,
-   "foehn_aware_td": 18.5,
-   "foehn_index": -0.3,
+   "lapse_t": 24.0,
+   "lapse_td": 21.6,
+   "foehn_aware_t": 24.0,
+   "foehn_aware_td": 21.6,
+   "foehn_index": null,
    "foehn_active": false,
-   "wind_src": "10 m forecast",
-   "lcl_rel_m": 259
+   "wind_src": null,
+   "lcl_rel_m": 373
   },
   {
    "stn": "989",
@@ -705,14 +655,14 @@
    "obs_ta": 23.7,
    "obs_td": 22.2,
    "obs_tm": "202610182316",
-   "lapse_t": 22.3,
-   "lapse_td": 21.3,
-   "foehn_aware_t": 22.3,
-   "foehn_aware_td": 21.3,
-   "foehn_index": 0.2,
+   "lapse_t": 24.3,
+   "lapse_td": 22.4,
+   "foehn_aware_t": 24.3,
+   "foehn_aware_td": 22.4,
+   "foehn_index": -0.3,
    "foehn_active": false,
    "wind_src": "10 m forecast",
-   "lcl_rel_m": 154
+   "lcl_rel_m": 267
   },
   {
    "stn": "990",
@@ -722,14 +672,14 @@
    "obs_ta": 24.1,
    "obs_td": 22.8,
    "obs_tm": "202610182316",
-   "lapse_t": 23.0,
-   "lapse_td": 21.3,
-   "foehn_aware_t": 23.0,
-   "foehn_aware_td": 21.3,
+   "lapse_t": 24.0,
+   "lapse_td": 22.2,
+   "foehn_aware_t": 24.0,
+   "foehn_aware_td": 22.2,
    "foehn_index": null,
    "foehn_active": false,
    "wind_src": null,
-   "lcl_rel_m": 209
+   "lcl_rel_m": 210
   },
   {
    "stn": "993",
@@ -739,14 +689,14 @@
    "obs_ta": 22.4,
    "obs_td": 21.8,
    "obs_tm": "202610182316",
-   "lapse_t": 21.2,
-   "lapse_td": 20.2,
-   "foehn_aware_t": 21.2,
-   "foehn_aware_td": 20.2,
+   "lapse_t": 23.2,
+   "lapse_td": 21.3,
+   "foehn_aware_t": 23.2,
+   "foehn_aware_td": 21.3,
    "foehn_index": -0.4,
    "foehn_active": false,
    "wind_src": "10 m forecast",
-   "lcl_rel_m": 132
+   "lcl_rel_m": 245
   }
  ],
  "note": "one issue, one minute of observations; physics only, no learned residual; foehn-aware = lapse values moved 30 % towards the parcel values where the foehn condition is active during 11-16 KST (stage-5 calibration), else the lapse values"

@@ -21,7 +21,7 @@ def http(url, headers=None, data=None, timeout=30):
 
 checks = []
 # KMA API Hub
-k = env_value('KMA_API_KEY'); st, body = http(f'https://apihub.kma.go.kr/api/typ02/openApi/VilageFcstInfoService_2.0/getUltraSrtNcst?pageNo=1&numOfRows=1&dataType=JSON&base_date={dt.datetime.now().strftime("%Y%m%d")}&base_time=0600&nx=54&ny=36&authKey={k}') if k else (None, b'')
+k = env_value('KMA_API_KEY'); st, body = http(f'https://apihub.kma.go.kr/api/typ02/openApi/VilageFcstInfoService_2.0/getUltraSrtNcst?pageNo=1&numOfRows=1&dataType=JSON&base_date={dt.datetime.now().strftime("%Y%m%d")}&base_time=0600&nx=53&ny=35&authKey={k}') if k else (None, b'')
 checks.append({'source': '기상청 API허브', 'env': 'KMA_API_KEY', 'filled': bool(k), 'reachable': st == 200 and b'"resultCode":"00"' in body, 'script': 'work/fetch_kma_*.py, Geo Data Analyst/scripts/*.py', 'unlocks': '관측·예보·레이더·KIM·특보 (필수)'})
 # CDS
 k = env_value('CDS_API_KEY'); st, body = http('https://cds.climate.copernicus.eu/api/profiles/v1/account/verification/pat', headers={'PRIVATE-TOKEN': k}) if k else (None, b'')

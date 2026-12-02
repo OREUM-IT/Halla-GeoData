@@ -11,12 +11,15 @@ the model will learn from and the observation targets:
   physics   lapse_t, lapse_td, lcl_rel_m, foehn_index, foehn_active, foehn_t, foehn_td
   targets   obs_ta, obs_td, obs_hm, obs_ws10, obs_tm
 Appended to runtime/kma/verification/features.csv (local). The residual the model learns is obs - physics.
+Rows archived before the 2026-12-02 grid-number correction took the forecast of the neighbouring point; the first run
+after it renames that archive to features.dfs_rev1.csv and starts a new one (README "DFS 격자 번호 정정").
 """
 import csv, json, math, sys
 from pathlib import Path
 HERE = Path(__file__).resolve().parent; sys.path.insert(0, str(HERE)); sys.path.insert(0, str(HERE.parents[1] / 'work'))
 import compute_stage2 as cs  # noqa: E402  (loads forecast/levels/obs/grid at import)
 from physics_modules import dir_index  # noqa: E402
+from fetch_kma_forecast import set_aside_old_archives  # noqa: E402
 ROOT = cs.ROOT; GDA = HERE.parent
 OUT = ROOT / 'runtime/kma/verification/features.csv'
 COLS = ['issue_kst', 'hour', 'stn', 'name', 'grid_id', 'hour_kst', 'month', 'doy_sin', 'doy_cos', 'stn_ht_m', 'cell_elev_m', 'pt_elev_m', 'dz_cell_pt', 'mean_deg', 'asp_sin', 'asp_cos', 'asp_r',
@@ -36,6 +39,8 @@ def main():
     hour = fc['hours'][0]; issue = fc['base_time_kst']
     feats = {f['properties']['grid_id']: f for f in grid['features']}
     with (GDA / 'data/kma_stations_jeju.csv').open(encoding='utf-8-sig') as f: stations = {r['stn']: r for r in csv.DictReader(f)}
+    moved = set_aside_old_archives(OUT.parent)   # rows paired with the old grid numbers must not be learned from with new ones
+    if moved: print('OLD_GRID_ARCHIVES_SET_ASIDE', json.dumps(moved))
     OUT.parent.mkdir(parents=True, exist_ok=True); new = not OUT.exists(); seen = set()
     if not new:
         with OUT.open(encoding='utf-8') as f:

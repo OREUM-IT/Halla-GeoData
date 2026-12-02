@@ -234,17 +234,29 @@ const METRICS={
   ml_t:{label:'학습 보정 기온',unit:'°C',breaks:[0,5,10,15,20],ramp:'temp',tick0:'<0',get:p=>mlVal(p,0)},
   ml_td:{label:'학습 보정 이슬점',unit:'°C',breaks:[-5,0,5,10,15],ramp:'temp',tick0:'<-5',get:p=>mlVal(p,1)}};
 const FC_METRICS=['fc_rn1','fc_total','wind_exp','cell_t','dewdep','wchill','cell_td','lcl_rel','foehn','cell_p'];
-let unc=null; function uncBand(p){ if(!unc||!unc.by_elevation) return null; const h=p.elev_mean||0; const b=h<300?'<300 m':(h<1000?'300-1000 m':'>=1000 m'); const u=unc.by_elevation[b]; return (u&&u.n)?Object.assign({band:b},u):null; }
-let ml=null; function mlVal(p,i){ if(!ml||ml.status!=='ok'||!ml.cells) return null; const v=ml.cells[p.grid_id]; return v?v[i]:null; }
-function renderMl(){ const ok=!!(ml&&ml.status==='ok'&&ml.cells&&forecast&&ml.hour===forecast.hours[fcHour]); for(const k of ['ml_t','ml_td']){ const o=$('selMetric').querySelector('option[value='+k+']'); o.disabled=!ok; o.textContent=(k==='ml_t'?'학습 보정 기온 (°C)':'학습 보정 이슬점 (°C)')+(ok?' · '+ml.model.t+', '+ml.trained_rows+'행'+(ml.preliminary?' · 예비(재분석·지점 기반)':''):' · 모델 없음'); if(!ok&&metric===k){ metric='mean_deg'; $('selMetric').value=metric; restyleGrid(); } } } function isFc(m){ return FC_METRICS.includes(m); }
+let unc=null; function uncBand(p){ if(!unc||!unc.by_elevation||(unc.dfs_rev||1)<2) return null; /* dfs_rev 없음 = 격자 번호 정정 전 짝으로 낸 오차 */ const h=p.elev_mean||0; const b=h<300?'<300 m':(h<1000?'300-1000 m':'>=1000 m'); const u=unc.by_elevation[b]; return (u&&u.n)?Object.assign({band:b},u):null; }
+let ml=null; function mlVal(p,i){ if(!ml||ml.status!=='ok'||(ml.dfs_rev||1)<2||!ml.cells) return null; const v=ml.cells[p.grid_id]; return v?v[i]:null; }
+function renderMl(){ const oldGrid=!!(ml&&ml.status==='ok'&&(ml.dfs_rev||1)<2); const ok=!!(ml&&ml.status==='ok'&&!oldGrid&&ml.cells&&forecast&&ml.hour===forecast.hours[fcHour]); for(const k of ['ml_t','ml_td']){ const o=$('selMetric').querySelector('option[value='+k+']'); o.disabled=!ok; o.textContent=(k==='ml_t'?'학습 보정 기온 (°C)':'학습 보정 이슬점 (°C)')+(ok?' · '+ml.model.t+', '+ml.trained_rows+'행'+(ml.preliminary?' · 예비(재분석·지점 기반)':''):(oldGrid?' · 격자 번호 정정 전 계산 (다시 적용 필요)':' · 모델 없음')); if(!ok&&metric===k){ metric='mean_deg'; $('selMetric').value=metric; restyleGrid(); } } } function isFc(m){ return FC_METRICS.includes(m); }
 function accVal(acc,p){ const t=rain.accum&&rain.accum[acc]; const v=t&&t[p.grid_id]; return v?v[0]:null; }
 /* ---------- 초단기예보 (KMA DFS 5 km grid): cell -> DFS point by the public Lambert conversion (verified against nph-dfs_xy_lonlat) ---------- */
 let forecast=null, fcHour=0; const fcKeyCache={};
+// 5 km 동네예보 격자 번호 — 기준점(126E, 38N)이 (43,136)이고 반올림은 +0.5 (work/fetch_kma_forecast.py dfs_xy 와 같아야 한다).
+//   2026-12-02 전에는 +1.5 를 써서 번호가 1씩 컸다 → 셀마다 북동쪽 한 칸의 예보를 읽었다 (README 「DFS 격자 번호 정정」)
 function dfsXY(lon,lat){ const D=Math.PI/180, re=6371.00877/5, s1=30*D, s2=60*D, ol=126*D, oa=38*D;
   let sn=Math.tan(Math.PI*.25+s2*.5)/Math.tan(Math.PI*.25+s1*.5); sn=Math.log(Math.cos(s1)/Math.cos(s2))/Math.log(sn);
   let sf=Math.tan(Math.PI*.25+s1*.5); sf=Math.pow(sf,sn)*Math.cos(s1)/sn; let ro=Math.tan(Math.PI*.25+oa*.5); ro=re*sf/Math.pow(ro,sn);
   let ra=Math.tan(Math.PI*.25+lat*D*.5); ra=re*sf/Math.pow(ra,sn); let th=lon*D-ol; if(th>Math.PI) th-=2*Math.PI; if(th<-Math.PI) th+=2*Math.PI; th*=sn;
-  return Math.floor(ra*Math.sin(th)+43+1.5)+','+Math.floor(ro-ra*Math.cos(th)+136+1.5); }
+  return Math.floor(ra*Math.sin(th)+43+0.5)+','+Math.floor(ro-ra*Math.cos(th)+136+0.5); }
+const SUMMIT_KEY=dfsXY(126.5357,33.3610); // 한라산 정상의 격자점 (53,35)
+// 격자 번호 정정 전에 만든 문서(dfs_rev 없음)는 읽을 때 고친다 — work/fetch_kma_forecast.py 의 upgrade_forecast_doc·upgrade_levels_doc 과 같다.
+//   예보 문서: 값은 그 번호의 것이 맞다. 그 점이 대표하는 셀 설명(cells·lon·lat·elev_m)만 번호가 1씩 큰 점 밑에 있다.
+//   상층 문서: 값은 위치별로 평균한 것이라 맞다. 번호표만 1씩 크다.
+function fixForecastDoc(d){ if(!d||!d.points||(d.dfs_rev||1)>=2) return d; const o=d.points, n={};
+  for(const k in o){ const pt=o[k], s=o[(pt.nx+1)+','+(pt.ny+1)]; if(!s) continue; n[k]=Object.assign({},pt,{lon:s.lon,lat:s.lat,cells:s.cells,elev_m:s.elev_m}); }
+  return Object.assign({},d,{points:n,point_count:Object.keys(n).length,dfs_rev:2}); }
+function fixLevelsDoc(d){ if(!d||!d.points||(d.dfs_rev||1)>=2) return d; const n={};
+  for(const k in d.points){ const a=k.split(','); n[(+a[0]-1)+','+(+a[1]-1)]=d.points[k]; }
+  return Object.assign({},d,{points:n,dfs_rev:2}); }
 function fcKey(p,layer){ if(fcKeyCache[p.grid_id]) return fcKeyCache[p.grid_id]; let c=null; if(layer&&layer.getBounds) c=layer.getBounds().getCenter(); if(!c) return null; const k=dfsXY(c.lng,c.lat); fcKeyCache[p.grid_id]=k; return k; }
 function fcPoint(p){ if(!forecast||!forecast.points) return null; const k=fcKeyCache[p.grid_id]; return k?forecast.points[k]:null; }
 function fcVal(p){ const pt=fcPoint(p); if(!pt||!forecast.hours) return null; const h=pt.hours[forecast.hours[fcHour]]; return h?h.rn1_mm:null; }
@@ -352,7 +364,7 @@ function rebuildRisk(){ if(!layers.risk||!grid) return; layers.risk.clearLayers(
 function hourLabel(h){ return h.slice(8,10)+'시'; }
 function windName(v){ v=num(v); if(v==null) return '–'; return ['북','북북동','북동','동북동','동','동남동','남동','남남동','남','남남서','남서','서남서','서','서북서','북서','북북서'][Math.round(v/22.5)%16]; }
 function renderDerived(){ const el=$('fcDerived'); if(!el||!grid) return; let fog=0,cloud=0,wind=0,cold=0,n=0; grid.eachLayer(l=>{ const p=l.feature.properties; const d=dewDep(p); if(d==null) return; n++; if(d<=1) fog++; const r=lclRel(p); if(r!=null&&r<=0) cloud++; const w=windExp(p); if(w!=null&&w>=4) wind++; const c=wchillDiff(p); if(c!=null&&Math.abs(c)>=3) cold++; });
-  renderMl(); const ph=rebuildPhys()||{nf:0,ng:0}; const sp=forecast&&forecast.points['54,36']; const Lv=levels&&levels.points&&sp?levels.points['54,36']:null; const lv=Lv?Lv[forecast.hours[fcHour]]:null;
+  renderMl(); const ph=rebuildPhys()||{nf:0,ng:0}; const sp=forecast&&forecast.points[SUMMIT_KEY]; const Lv=levels&&levels.points&&sp?levels.points[SUMMIT_KEY]:null; const lv=Lv?Lv[forecast.hours[fcHour]]:null;
   el.innerHTML=n?esc(`${hourLabel(forecast.hours[fcHour])} 기준 셀 계산: 운무 가능 ${ph.ng} (구름 속 ${cloud}, 기온−이슬점 ≤1 °C ${fog}) · 푄 조건 ${ph.nf} · 풍상 노출 ≥4 m/s ${wind} · 체감 차이 ±3 °C 이상 ${cold} 셀 (5 km 예보값 × 셀 고도·경사향·상류 능선, 참고용)`)
     +(levels?`<br>KIM 국지모델 ${esc((levels.tmfc_utc||'').slice(0,8))} ${esc((levels.tmfc_utc||'').slice(8,10))} UTC 발표 · 정상 점 850 hPa ${lv?esc(fmt(lv.t850,1))+' °C / '+esc(fmt(lv.rh850,0))+' % / '+esc(windName((Math.atan2(-lv.u850,-lv.v850)*180/Math.PI+360)%360))+' '+esc(fmt(Math.hypot(lv.u850,lv.v850),1))+' m/s':'–'} · 925 hPa ${lv?esc(fmt(lv.t925,1))+' °C / '+esc(fmt(lv.rh925,0))+' %':'–'}`:'<br>KIM 등압면 자료 없음 (횡단 바람은 10 m 예보 바람)'):''; rebuildMove(); }
 function renderForecast(){ const box=$('fcBody'); const opts=FC_METRICS.map(v=>$('selMetric').querySelector('option[value='+v+']'));
@@ -360,10 +372,10 @@ function renderForecast(){ const box=$('fcBody'); const opts=FC_METRICS.map(v=>$
   opts.forEach(o=>{o.disabled=false;}); if(fcHour>=forecast.hours.length) fcHour=0;
   const base=(forecast.base_time_kst||'').replace('T',' ').slice(0,16); const s=forecast.summary||{};
   const chips=forecast.hours.map((h,i)=>`<button class="btn${i===fcHour?' primary':''}" data-i="${i}" type="button" style="padding:3px 8px">${hourLabel(h)}</button>`).join('');
-  const summit=forecast.points['54,36']; const sh=summit&&summit.hours[forecast.hours[fcHour]];
+  const summit=forecast.points[SUMMIT_KEY]; const sh=summit&&summit.hours[forecast.hours[fcHour]];
   box.innerHTML=`<div class="small muted">발표 ${esc(base)} KST · 5 km 격자점 ${forecast.point_count||Object.keys(forecast.points).length}개 · 강수 예상 지점 ${s.points_with_rain==null?'–':s.points_with_rain} · 최대 6h 합계 ${s.max_6h_total_mm==null?'–':fmt(s.max_6h_total_mm,1)+' mm'}</div>
     <div class="row" style="margin:6px 0" id="fcHours">${chips}</div>
-    ${sh?`<dl class="sel"><dt>한라산 정상 격자점 (54,36)</dt><dd>${esc(hourLabel(forecast.hours[fcHour]))} 예보</dd><dt>1시간 강수</dt><dd>${esc(sh.rn1||'–')}</dd><dt>강수형태 / 하늘</dt><dd>${esc(PTY_NAMES[sh.pty]||sh.pty||'–')} / ${esc(SKY_NAMES[sh.sky]||sh.sky||'–')}</dd><dt>기온 / 풍속 / 습도</dt><dd>${esc(sh.t1h)}°C / ${esc(sh.wsd)} m/s / ${esc(sh.reh)} %</dd><dt>풍향</dt><dd>${sh.vec?esc(sh.vec)+'° ('+windName(sh.vec)+'에서)':'–'}</dd></dl>`:''}
+    ${sh?`<dl class="sel"><dt>한라산 정상 격자점 (${SUMMIT_KEY})</dt><dd>${esc(hourLabel(forecast.hours[fcHour]))} 예보</dd><dt>1시간 강수</dt><dd>${esc(sh.rn1||'–')}</dd><dt>강수형태 / 하늘</dt><dd>${esc(PTY_NAMES[sh.pty]||sh.pty||'–')} / ${esc(SKY_NAMES[sh.sky]||sh.sky||'–')}</dd><dt>기온 / 풍속 / 습도</dt><dd>${esc(sh.t1h)}°C / ${esc(sh.wsd)} m/s / ${esc(sh.reh)} %</dd><dt>풍향</dt><dd>${sh.vec?esc(sh.vec)+'° ('+windName(sh.vec)+'에서)':'–'}</dd></dl>`:''}
     <div class="small muted" id="fcDerived"></div>`;
   renderDerived(); renderMy();
   box.querySelectorAll('#fcHours button').forEach(b=>b.addEventListener('click',()=>{ fcHour=+b.dataset.i; renderForecast(); if(isFc(metric)) restyleGrid(); if(selected&&selected.kind==='grid') showSelection('grid',selected.p,selectedLayer); })); }
@@ -475,9 +487,9 @@ async function connectDb(){ if(!(window.claude&&typeof window.claude.use==='func
   db.doc('radar/warnings').onSnapshot(snap=>{ warnings=snap.exists?snap.data():null; renderWarnings(); },err=>{ warnings={status:'error',message:'DB 구독 오류: '+err.code}; renderWarnings(); });
   db.doc('radar/uncertainty').onSnapshot(snap=>{ if(snap.exists&&snap.data().by_elevation){ unc=snap.data(); } },err=>{});
   db.doc('radar/ml').onSnapshot(snap=>{ if(snap.exists&&snap.data().status){ ml=snap.data(); renderMl(); } },err=>{});
-  db.doc('radar/levels').onSnapshot(snap=>{ if(snap.exists&&snap.data().points){ levels=snap.data(); renderForecast(); if(isFc(metric)) restyleGrid(); } },err=>{});
+  db.doc('radar/levels').onSnapshot(snap=>{ if(snap.exists&&snap.data().points){ levels=fixLevelsDoc(snap.data()); renderForecast(); if(isFc(metric)) restyleGrid(); } },err=>{});
   db.doc('radar/obs').onSnapshot(snap=>{ if(snap.exists&&snap.data().stations){ obs=snap.data(); renderObs(); } },err=>{});
-  db.doc('radar/forecast').onSnapshot(snap=>{ forecast=snap.exists?snap.data():null; renderForecast(); if(isFc(metric)) restyleGrid(); else rebuildMove(); },err=>{ forecast=null; renderForecast(); });
+  db.doc('radar/forecast').onSnapshot(snap=>{ forecast=snap.exists?fixForecastDoc(snap.data()):null; renderForecast(); if(isFc(metric)) restyleGrid(); else rebuildMove(); },err=>{ forecast=null; renderForecast(); });
   unsubLatest=db.doc('radar/latest').onSnapshot(snap=>{ rain.checked=new Date(); const d=snap.exists?snap.data():null;
     if(!d){ rain.status='waiting'; rain.frame_id=null; rain.observed_at=null; rain.message='공유 DB에 아직 프레임이 없습니다'; rain.values={}; rain.accum={}; renderLiveMeta(); restyleGrid(); return; }
     const changed=d.frame_id!==rain.frame_id; rain.status=d.status||'available'; rain.frame_id=d.frame_id||null; rain.observed_at=d.observed_at||null; rain.message=d.message||''; rain.parts=d.parts||0;
@@ -503,7 +515,7 @@ function applyFrame(f,note){ rain.status='available'; rain.frame_id=f.frame_id; 
 /* ---------- live source B: repository files (GitHub Pages / local server) ---------- */
 async function pollStatic(){ rain.mode='static'; rain.checked=new Date();
   try{ const wf=await fetch('data/warnings.json',{cache:'no-store'}); if(wf.ok){ warnings=await wf.json(); renderWarnings(); } }catch(e){}
-  try{ const ff=await fetch('data/forecast.json',{cache:'no-store'}); if(ff.ok){ const f=await ff.json(); if(!forecast||f.base_time_kst!==forecast.base_time_kst){ forecast=f; renderForecast(); if(isFc(metric)) restyleGrid(); } } }catch(e){}
+  try{ const ff=await fetch('data/forecast.json',{cache:'no-store'}); if(ff.ok){ const f=await ff.json(); if(!forecast||f.base_time_kst!==forecast.base_time_kst){ forecast=fixForecastDoc(f); renderForecast(); if(isFc(metric)) restyleGrid(); } } }catch(e){}
   try{ const jf=await fetch('data/latest_frame.json',{cache:'no-store'}); if(jf.ok){ const f=await jf.json(); if(f&&f.cells){ if(f.frame_id!==rain.frame_id) applyFrame(f,'저장소 data/latest_frame.json'); else renderLiveMeta(); return; } } }catch(e){}
   try{ const r=await fetch(STATIC_BASE+'state/latest.json',{cache:'no-store'}); if(!r.ok) throw new Error('HTTP '+r.status); const d=await r.json();
     rain.status=d.status||'waiting'; rain.message=d.message||'';
@@ -525,7 +537,7 @@ async function boot(){
   const satUrl=E&&E.images?E.images.satellite:'data/satellite.jpg', slopeUrl=E&&E.images?E.images.slope:'data/slope.png';
   // optional open-data layers (absent files are skipped)
   const optional=async n=>{ if(E) return E[n]||null; try{ return await fetchJson('data/'+n+((n==='s2_meta'||n==='obs_latest'||n==='levels'||n==='ml_cells'||n==='uncertainty')?'.json':'.geojson'),1); }catch(e){ return null; } };
-  const s2meta=await optional('s2_meta'), pois=await optional('pois'), sac=await optional('sac_scale'); const obs0=await optional('obs_latest'); if(obs0&&obs0.stations) obs=obs0; const lv0=await optional('levels'); if(lv0&&lv0.points) levels=lv0; const ml0=await optional('ml_cells'); if(ml0&&ml0.status) ml=ml0; const un0=await optional('uncertainty'); if(un0&&un0.by_elevation) unc=un0;
+  const s2meta=await optional('s2_meta'), pois=await optional('pois'), sac=await optional('sac_scale'); const obs0=await optional('obs_latest'); if(obs0&&obs0.stations) obs=obs0; const lv0=await optional('levels'); if(lv0&&lv0.points) levels=fixLevelsDoc(lv0); const ml0=await optional('ml_cells'); if(ml0&&ml0.status) ml=ml0; const un0=await optional('uncertainty'); if(un0&&un0.by_elevation) unc=un0;
   const img=n=>E&&E.images&&E.images[n]?E.images[n]:'data/'+n+'.png';
   loadedData=got; loadedImages={satellite:satUrl,slope:slopeUrl};
   if(E){ $('dlCard').hidden=true; } else { $('btnDownload').addEventListener('click',downloadStandalone); }
@@ -577,9 +589,9 @@ async function boot(){
   renderLegend(); renderSlopeLegend(); renderLiveMeta(); renderWarnings(); renderForecast();
   if(E){ rain.mode='embedded'; rain.checked=new Date(); rain.message='내장 자료 파일 · 실시간 연결 없음'; $('demoBox').hidden=false; $('btnDemo').addEventListener('click',toggleDemo);
     if(E.warnings){ warnings=E.warnings; renderWarnings(); }
-    if(E.forecast){ forecast=E.forecast; renderForecast(); }
+    if(E.forecast){ forecast=fixForecastDoc(E.forecast); renderForecast(); }
     if(E.obs_latest&&E.obs_latest.stations){ obs=E.obs_latest; renderObs(); }
-    if(E.levels&&E.levels.points){ levels=E.levels; renderForecast(); }
+    if(E.levels&&E.levels.points){ levels=fixLevelsDoc(E.levels); renderForecast(); }
     if(E.ml_cells&&E.ml_cells.status){ ml=E.ml_cells; renderMl(); }
     if(E.uncertainty&&E.uncertainty.by_elevation){ unc=E.uncertainty; }
     if(E.frame&&E.frame.cells){ applyFrame(E.frame,'내장 프레임 (파일 생성 시점 자료)'); } else renderLiveMeta(); return; }

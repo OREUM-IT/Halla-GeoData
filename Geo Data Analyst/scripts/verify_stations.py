@@ -7,10 +7,14 @@ whole archive into data/verification_summary.json:
   - dew point: lapse-corrected, foehn-aware
   - broken down by elevation band (<300, 300-1000, >=1000 m), hour of day (KST) and foehn-condition flag
 Run it after compute_stage2.py (RUN_PIPELINE.cmd does the whole chain). The summary becomes meaningful after weeks.
+Rows archived before the 2026-12-02 grid-number correction paired each station with the neighbouring forecast point;
+the first run after it renames that archive to stationwise.dfs_rev1.csv and starts a new one (README "DFS 격자 번호 정정").
 """
 import csv, json, math, sys
 from pathlib import Path
 HERE = Path(__file__).resolve().parent; ROOT = HERE.parents[1]; GDA = HERE.parent
+sys.path.insert(0, str(ROOT / 'work'))
+from fetch_kma_forecast import DFS_REV, dfs_xy, upgrade_forecast_doc, set_aside_old_archives  # noqa: E402
 ARCH = ROOT / 'runtime/kma/verification/stationwise.csv'
 COLS = ['issue_kst', 'hour', 'obs_tm', 'stn', 'name', 'ht_m', 'grid_id', 'obs_ta', 'obs_td', 'raw_t1h', 'lapse_t', 'foehn_aware_t', 'lapse_td', 'foehn_aware_td', 'foehn_index', 'foehn_active', 'wind_src', 'lcl_rel_m']
 
@@ -22,8 +26,11 @@ def num(v):
 
 def append_current():
     ph = json.loads((GDA / 'data/physics_latest.json').read_text('utf-8'))
-    fc = json.loads((ROOT / 'outputs/jeju_dashboard/data/forecast.json').read_text('utf-8'))
-    sys.path.insert(0, str(ROOT / 'work')); from fetch_kma_forecast import dfs_xy  # noqa: E402
+    fc = upgrade_forecast_doc(json.loads((ROOT / 'outputs/jeju_dashboard/data/forecast.json').read_text('utf-8')))
+    moved = set_aside_old_archives(ARCH.parent)   # rows paired with the old grid numbers must not be averaged with new ones
+    if moved: print('OLD_GRID_ARCHIVES_SET_ASIDE', json.dumps(moved))
+    if ph.get('dfs_rev', 1) < DFS_REV:   # a station table left from before the correction: run compute_stage2.py first
+        print('PHYSICS_LATEST_IS_FROM_THE_OLD_GRID_NUMBERS: nothing appended'); return 0
     stations = {}
     with (GDA / 'data/kma_stations_jeju.csv').open(encoding='utf-8-sig') as f:
         for r in csv.DictReader(f): stations[r['stn']] = r
@@ -53,15 +60,16 @@ def stats(pairs):
 
 def summarize():
     rows = []
-    with ARCH.open(encoding='utf-8') as f:
-        for r in csv.DictReader(f): rows.append(r)
+    if ARCH.exists():
+        with ARCH.open(encoding='utf-8') as f:
+            for r in csv.DictReader(f): rows.append(r)
     issues = sorted({r['issue_kst'] for r in rows})
     def block(rs):
         return {'temperature': {'raw_5km_point': stats([(num(r['raw_t1h']), num(r['obs_ta'])) for r in rs]), 'lapse_corrected': stats([(num(r['lapse_t']), num(r['obs_ta'])) for r in rs]), 'foehn_aware': stats([(num(r['foehn_aware_t']), num(r['obs_ta'])) for r in rs])},
                 'dew_point': {'lapse_corrected': stats([(num(r['lapse_td']), num(r['obs_td'])) for r in rs]), 'foehn_aware': stats([(num(r['foehn_aware_td']), num(r['obs_td'])) for r in rs])}}
     def band(r):
         h = num(r['ht_m']) or 0; return '<300 m' if h < 300 else ('300-1000 m' if h < 1000 else '>=1000 m')
-    out = {'issues': len(issues), 'first_issue': issues[0] if issues else None, 'last_issue': issues[-1] if issues else None, 'station_rows': len(rows), 'overall': block(rows),
+    out = {'dfs_rev': DFS_REV, 'issues': len(issues), 'first_issue': issues[0] if issues else None, 'last_issue': issues[-1] if issues else None, 'station_rows': len(rows), 'overall': block(rows),
            'by_elevation': {b: block([r for r in rows if band(r) == b]) for b in ['<300 m', '300-1000 m', '>=1000 m']},
            'by_hour_kst': {h: block([r for r in rows if r['hour'][8:10] == h]) for h in sorted({r['hour'][8:10] for r in rows})},
            'foehn_active_rows': block([r for r in rows if r['foehn_active'] == 'True']),
@@ -72,7 +80,7 @@ def summarize():
         out['improvement_vs_raw_pct'] = {'lapse_rmse': round(100 * (1 - o['lapse_corrected']['rmse'] / o['raw_5km_point']['rmse']), 1), 'foehn_aware_rmse': round(100 * (1 - o['foehn_aware']['rmse'] / o['raw_5km_point']['rmse']), 1) if o['foehn_aware'] else None}
     (GDA / 'data/verification_summary.json').write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding='utf-8')
     # uncertainty for the dashboard: RMSE of the physics estimate by elevation band (stage 5 confidence display)
-    unc = {'schema_version': 1, 'issues': len(issues), 'rows': len(rows), 'last_issue': issues[-1] if issues else None, 'by_elevation': {}}
+    unc = {'schema_version': 1, 'dfs_rev': DFS_REV, 'issues': len(issues), 'rows': len(rows), 'last_issue': issues[-1] if issues else None, 'by_elevation': {}}
     for b, blk in out['by_elevation'].items():
         t = blk['temperature']['lapse_corrected']; td = blk['dew_point']['lapse_corrected']
         unc['by_elevation'][b] = {'n': t['n'] if t else 0, 't_bias': t['bias'] if t else None, 't_rmse': t['rmse'] if t else None, 'td_bias': td['bias'] if td else None, 'td_rmse': td['rmse'] if td else None}

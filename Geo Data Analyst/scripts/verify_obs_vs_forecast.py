@@ -8,11 +8,11 @@ one forecast issue, one minute of observations, the forecast hour nearest the ob
 import json, math, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'work'))
-from fetch_kma_forecast import dfs_xy, ROOT  # noqa: E402
+from fetch_kma_forecast import dfs_xy, upgrade_forecast_doc, ROOT  # noqa: E402
 GDA = ROOT / 'Geo Data Analyst'
 
 obs = json.loads((ROOT / 'outputs/jeju_dashboard/data/obs_latest.json').read_text('utf-8'))
-fc = json.loads((ROOT / 'outputs/jeju_dashboard/data/forecast.json').read_text('utf-8'))
+fc = upgrade_forecast_doc(json.loads((ROOT / 'outputs/jeju_dashboard/data/forecast.json').read_text('utf-8')))
 grid = {f['properties']['grid_id']: f['properties'] for f in json.loads((ROOT / 'outputs/jeju_dashboard/data/grid.geojson').read_text('utf-8'))['features']}
 
 def magnus_td(t, rh):

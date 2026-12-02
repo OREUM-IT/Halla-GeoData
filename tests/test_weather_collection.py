@@ -47,7 +47,7 @@ class WeatherContractTests(unittest.TestCase):
     def forecast(self,total=1,code="00"):
         return json.dumps({"response":{"header":{"resultCode":code},"body":{"totalCount":total,"items":{"item":[{
             "baseDate":"20261015","baseTime":"2300","fcstDate":"20261016","fcstTime":"0100",
-            "category":"PCP","fcstValue":"1.0mm 미만","nx":54,"ny":36}]}}}},ensure_ascii=False).encode()
+            "category":"PCP","fcstValue":"1.0mm 미만","nx":53,"ny":35}]}}}},ensure_ascii=False).encode()
 
     def test_forecast_keeps_categories_and_issue_valid_times(self):
         row = parse_forecast(self.forecast(),"2026-10-15T15:30:00+00:00")[0]

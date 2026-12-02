@@ -20,7 +20,7 @@ from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
 ROOT = Path(__file__).resolve().parents[2]
 GDA = ROOT / 'Geo Data Analyst'
 sys.path.insert(0, str(ROOT / 'work'))
-from fetch_kma_forecast import dfs_xy  # noqa: E402
+from fetch_kma_forecast import dfs_xy, summit_key, upgrade_forecast_doc  # noqa: E402
 
 for f in ['malgun.ttf', 'malgunbd.ttf']:
     p = Path('C:/Windows/Fonts') / f
@@ -30,7 +30,7 @@ plt.rcParams['figure.dpi'] = 150
 OUT = GDA / 'docs/figures'; OUT.mkdir(parents=True, exist_ok=True)
 
 grid = json.loads((ROOT / 'outputs/jeju_dashboard/data/grid.geojson').read_text('utf-8'))
-fc = json.loads((ROOT / 'outputs/jeju_dashboard/data/forecast.json').read_text('utf-8'))
+fc = upgrade_forecast_doc(json.loads((ROOT / 'outputs/jeju_dashboard/data/forecast.json').read_text('utf-8')))
 hours = fc['hours']; H0 = hours[0]
 base = fc['base_time_kst'][:16].replace('T', ' ')
 
@@ -176,7 +176,8 @@ fig.suptitle('그림 6. 풍상 사면 노출 = 풍속 × cos(풍향 - 경사향)
 fig.savefig(OUT / 'fig6_wind_exposure.png', bbox_inches='tight'); plt.close(fig)
 
 # ---------- Fig 7: summit point 6-hour series ----------
-sp = fc['points']['54,36']
+SUMMIT = summit_key()  # 53,35 (was 54,36 before the 2026-12-02 grid correction)
+sp = fc['points'][SUMMIT]
 T = [num(sp['hours'][h]['t1h']) for h in hours]; RH = [num(sp['hours'][h]['reh']) for h in hours]
 W = [num(sp['hours'][h]['wsd']) for h in hours]; V = [num(sp['hours'][h]['vec']) for h in hours]
 TD = [magnus_td(a, b) for a, b in zip(T, RH)]
@@ -190,7 +191,7 @@ axs[0].set_ylabel('°C'); axs[0].legend(fontsize=7); axs[0].grid(alpha=.3); axs[
 axs[1].bar(xs, RH, color='#7fb8e2'); axs[1].set_ylim(0, 100); axs[1].set_ylabel('%'); axs[1].set_title('(b) 상대습도', fontsize=9); axs[1].grid(alpha=.3, axis='y')
 axs[2].bar(xs, W, color='#bbb', label='풍속 m/s'); ax2 = axs[2].twinx(); ax2.plot(xs, V, 'o-', c='#2a7d4f', label='풍향 °'); ax2.set_ylim(0, 360)
 axs[2].set_ylabel('m/s'); ax2.set_ylabel('풍향 (°)'); axs[2].set_title('(c) 풍속·풍향', fontsize=9)
-fig.suptitle(f'그림 7. 한라산 정상 5 km 격자점 (54,36) 초단기예보 6시간: {base} KST 발표', fontsize=10)
+fig.suptitle(f'그림 7. 한라산 정상 5 km 격자점 ({SUMMIT}) 초단기예보 6시간: {base} KST 발표', fontsize=10)
 fig.tight_layout(); fig.savefig(OUT / 'fig7_summit_series.png', bbox_inches='tight'); plt.close(fig)
 
 # ---------- Fig 8: validation design schematic ----------

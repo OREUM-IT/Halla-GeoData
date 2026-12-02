@@ -18,6 +18,12 @@ from urllib.request import Request, build_opener
 
 from kma_client import Config, NoRedirect
 
+# 5 km forecast grid point of the Hallasan reference point (126.5357E, 33.3610N). It was 54,36 until 2026-12-02:
+# that number came from a conversion that was one too large on both axes, so the collected forecast was the
+# cell 5 km east and 5 km north of the summit (README "DFS 격자 번호 정정"). tests/test_dfs_grid.py keeps this
+# equal to work/fetch_kma_forecast.py dfs_xy().
+SUMMIT_NX, SUMMIT_NY = 53, 35
+
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "runtime" / "jeju_weather_collection"
 KST = timezone(timedelta(hours=9))
@@ -279,13 +285,13 @@ class Collector:
         issued = datetime.now(KST)-timedelta(minutes=45)
         issued = issued.replace(minute=issued.minute//30*30, second=0, microsecond=0)
         self.fetch("ultra_forecast", "/api/typ02/openApi/VilageFcstInfoService_2.0/getUltraSrtFcst",
-                   dict(pageNo=1, numOfRows=1000, dataType="JSON", base_date=issued.strftime("%Y%m%d"), base_time=issued.strftime("%H%M"), nx=54, ny=36))
+                   dict(pageNo=1, numOfRows=1000, dataType="JSON", base_date=issued.strftime("%Y%m%d"), base_time=issued.strftime("%H%M"), nx=SUMMIT_NX, ny=SUMMIT_NY))
         short_issued = datetime.now(KST) - timedelta(hours=1)
         short_issued = short_issued.replace(hour=((short_issued.hour+1)//3)*3-1 if short_issued.hour>=2 else 23, minute=0, second=0, microsecond=0)
         if short_issued > datetime.now(KST)-timedelta(hours=1):
             short_issued -= timedelta(days=1)
         self.fetch("short_forecast", "/api/typ02/openApi/VilageFcstInfoService_2.0/getVilageFcst",
-                   dict(pageNo=1, numOfRows=2000, dataType="JSON", base_date=short_issued.strftime("%Y%m%d"), base_time=short_issued.strftime("%H%M"), nx=54, ny=36))
+                   dict(pageNo=1, numOfRows=2000, dataType="JSON", base_date=short_issued.strftime("%Y%m%d"), base_time=short_issued.strftime("%H%M"), nx=SUMMIT_NX, ny=SUMMIT_NY))
 
     def mountain_history(self, start, end, limit=None, workers=2, station_subset=None):
         begin = datetime.strptime(start, "%Y-%m-%d").replace(tzinfo=KST)

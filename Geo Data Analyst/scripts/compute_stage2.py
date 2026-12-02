@@ -10,11 +10,12 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE)); sys.path.insert(0, str(HERE.parents[1] / 'work'))
 from physics_modules import magnus_td, cell_state, foehn, foehn_applied, dir_index, wind_from_uv  # noqa: E402
-from fetch_kma_forecast import dfs_xy, ROOT  # noqa: E402
+from fetch_kma_forecast import dfs_xy, upgrade_forecast_doc, upgrade_levels_doc, DFS_REV, ROOT  # noqa: E402
 
 D = ROOT / 'outputs/jeju_dashboard/data'
-fc = json.loads((D / 'forecast.json').read_text('utf-8')); grid = json.loads((D / 'grid.geojson').read_text('utf-8'))
-levels = json.loads((D / 'levels.json').read_text('utf-8')) if (D / 'levels.json').exists() else None
+# documents written before the 2026-12-02 grid-number correction are converted when read (dfs_rev)
+fc = upgrade_forecast_doc(json.loads((D / 'forecast.json').read_text('utf-8'))); grid = json.loads((D / 'grid.geojson').read_text('utf-8'))
+levels = upgrade_levels_doc(json.loads((D / 'levels.json').read_text('utf-8'))) if (D / 'levels.json').exists() else None
 obs = json.loads((D / 'obs_latest.json').read_text('utf-8')) if (D / 'obs_latest.json').exists() else None
 D2R = math.pi / 180
 
@@ -88,7 +89,7 @@ def main():
     def stats(key, ref):
         e = [r[key] - r[ref] for r in rows if r[ref] is not None]
         return {'n': len(e), 'bias': round(sum(e) / len(e), 2), 'rmse': round(math.sqrt(sum(x * x for x in e) / len(e)), 2)} if e else None
-    out = {'forecast_base_kst': fc['base_time_kst'], 'hour': hour, 'kim_issue_utc': levels and levels.get('tmfc_utc'), 'obs_time': obs and obs.get('fetched_at'), 'counts': counts,
+    out = {'dfs_rev': DFS_REV, 'forecast_base_kst': fc['base_time_kst'], 'hour': hour, 'kim_issue_utc': levels and levels.get('tmfc_utc'), 'obs_time': obs and obs.get('fetched_at'), 'counts': counts,
            'station_check': {'temperature_lapse': stats('lapse_t', 'obs_ta'), 'temperature_foehn_aware': stats('foehn_aware_t', 'obs_ta'),
                              'dew_point_lapse': stats('lapse_td', 'obs_td'), 'dew_point_foehn_aware': stats('foehn_aware_td', 'obs_td')}, 'stations': rows,
            'note': 'one issue, one minute of observations; physics only, no learned residual; foehn-aware = lapse values moved 30 % towards the parcel values where the foehn condition is active during 11-16 KST (stage-5 calibration), else the lapse values'}

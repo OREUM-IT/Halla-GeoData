@@ -13,7 +13,7 @@ Temperatures are converted to degC. Run with the system Python (.env KMA_API_KEY
 import sys, json, time, datetime as dt, urllib.error
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'work'))
-from fetch_kma_forecast import key_from_env, get, dfs_xy, KST, ROOT  # noqa: E402
+from fetch_kma_forecast import key_from_env, get, dfs_xy, summit_key, check_dfs_anchors, DFS_REV, KST, ROOT  # noqa: E402
 
 API = 'https://apihub.kma.go.kr/api/typ06/url/nwp_nc_prs2d_down.php'
 BOX = {'lon1': 126.1, 'lat1': 33.1, 'lon2': 127.0, 'lat2': 33.6, 'dataType': 'CSV', 'group': 'KIML'}
@@ -46,6 +46,7 @@ def latest_issue(key):
 def main():
     key = key_from_env()
     if not key: raise SystemExit('.env의 KMA_API_KEY가 비어 있습니다')
+    check_dfs_anchors()
     tmfc = latest_issue(key); RAW.mkdir(parents=True, exist_ok=True)
     base = dt.datetime.strptime(tmfc, '%Y%m%d%H').replace(tzinfo=dt.timezone.utc)
     keymap = None; points = {}; hours = []
@@ -69,13 +70,13 @@ def main():
                     if var == 'T': v -= 273.15
                     points.setdefault(k, {}).setdefault(hour_kst, {})[name] = round(v, 2)
         print(f'  hf{hf} {hour_kst} KST done', flush=True); time.sleep(0.3)
-    doc = {'schema_version': 1, 'source': 'KMA API Hub KIM-L (group=KIML) nwp_nc_prs2d_down, 1.5 km points averaged per DFS 5 km cell',
+    doc = {'schema_version': 1, 'dfs_rev': DFS_REV, 'source': 'KMA API Hub KIM-L (group=KIML) nwp_nc_prs2d_down, 1.5 km points averaged per DFS 5 km cell',
            'tmfc_utc': tmfc, 'fetched_at': dt.datetime.now(KST).isoformat(), 'hours': hours, 'levels_hPa': [int(l) for l in LEVELS], 'vars': 'T degC, RH %, U east m/s, V north m/s',
            'point_count': len(points), 'kim_points_in_box': len(keymap), 'points': points}
     text = json.dumps(doc, ensure_ascii=False, separators=(',', ':'))
     (ROOT / 'outputs/jeju_dashboard/data/levels.json').write_text(text, encoding='utf-8'); (RAW / 'latest.json').write_text(text, encoding='utf-8')
-    k54 = points.get('54,36', {}).get(hours[0], {})
-    print('LEVELS_WRITTEN', json.dumps({'tmfc_utc': tmfc, 'hours': [hours[0], hours[-1]], 'dfs_points': len(points), 'summit_point_h0': k54}, ensure_ascii=False))
+    summit_h0 = points.get(summit_key(), {}).get(hours[0], {})
+    print('LEVELS_WRITTEN', json.dumps({'tmfc_utc': tmfc, 'hours': [hours[0], hours[-1]], 'dfs_points': len(points), 'summit_point_h0': summit_h0}, ensure_ascii=False))
 
 
 if __name__ == '__main__':
